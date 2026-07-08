@@ -1,0 +1,14 @@
+# Model weights and voice data: large binaries / personal biometric data.
+# Never committed - each machine gets these once via USB/scp (see
+# populate_jetson_package.bat on the PC), and git only syncs code from here
+# on out. Pulling on the Jetson will never touch or delete these.
+/models/
+/voice_profile/
+/voice_cache/
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Runtime-generated, per-machine
+/memory.json

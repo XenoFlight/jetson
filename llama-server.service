@@ -1,0 +1,34 @@
+# ==============================================================================
+# llama.cpp inference server for Mother (Gemma 4 E2B: persona + vision, one
+# resident model). mother.py talks to this over http://127.0.0.1:8080.
+#
+# Don't copy this by hand - run deploy_jetson/install_services.sh, which fills
+# in __MOTHER_USER__ / __MOTHER_DIR__ below for your actual account and path,
+# installs it to /etc/systemd/system/, and enables + starts it.
+#
+# If your downloaded model filenames differ from the ones below, edit the
+# ExecStart line here BEFORE running install_services.sh (or edit the
+# installed copy at /etc/systemd/system/llama-server.service afterward and
+# run: sudo systemctl daemon-reload && sudo systemctl restart llama-server).
+# ==============================================================================
+
+[Unit]
+Description=llama.cpp server (Gemma 4 E2B) for Mother
+After=network.target
+
+[Service]
+Type=simple
+User=__MOTHER_USER__
+WorkingDirectory=__MOTHER_DIR__
+ExecStart=__MOTHER_DIR__/llama.cpp/build/bin/llama-server \
+    -m __MOTHER_DIR__/models/gemma-4-E2B-it-Q4_K_M.gguf \
+    --mmproj __MOTHER_DIR__/models/mmproj-F16.gguf \
+    --port 8080 -ngl 99
+Restart=always
+RestartSec=5
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=llama-server
+
+[Install]
+WantedBy=multi-user.target

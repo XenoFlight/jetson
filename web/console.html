@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mother</title>
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="title-block">
+                <h1>Mother</h1>
+                <span class="sub-title">Personal assistant console</span>
+            </div>
+            <div class="status-block">
+                <span class="blinking-dot" id="state-dot"></span>
+                <span id="system-state-indicator">Standby</span>
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <main>
+            <!-- LEFT PANEL: STATUS & CONTROLS -->
+            <section class="panel telemetry-panel">
+                <h2 class="panel-header">Status</h2>
+                <div class="panel-content">
+                    <div class="metric-row">
+                        <span class="label">LLM backend:</span>
+                        <span id="metric-link" class="value text-glow">Connected</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="label">Integrity:</span>
+                        <span class="value text-success">Nominal</span>
+                    </div>
+
+                    <hr class="retro-hr">
+
+                    <h3 class="sub-panel-title">Controls</h3>
+                    <div class="action-grid">
+                        <button class="btn btn-warning" id="btn-toggle-wake">Wake / Sleep</button>
+                        <button class="btn btn-danger" id="btn-stop">Stop Speech</button>
+                        <button class="btn btn-success" id="btn-toggle-camera">Toggle Camera</button>
+                        <button class="btn btn-danger" id="btn-toggle-voice">Toggle Voice</button>
+                    </div>
+
+                    <hr class="retro-hr">
+
+                    <h3 class="sub-panel-title">Flags</h3>
+                    <div class="flag-row">
+                        <span class="flag" id="flag-mic">MIC</span>
+                        <span class="flag" id="flag-cam">CAM</span>
+                        <span class="flag" id="flag-vp">VOICEPRINT</span>
+                        <span class="flag" id="flag-speaking">SPEAKING</span>
+                    </div>
+
+                    <hr class="retro-hr">
+
+                    <h3 class="sub-panel-title" id="cam-title" style="display:none;">Camera feed</h3>
+                    <div class="cam-container" id="cam-container" style="display:none;">
+                        <img id="cam-preview" alt="camera feed">
+                    </div>
+
+                    <h3 class="sub-panel-title">Audio level</h3>
+                    <div class="canvas-container">
+                        <canvas id="osc-canvas"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CENTER PANEL: TERMINAL FEED & DIRECT CLI INPUT -->
+            <section class="panel console-panel">
+                <h2 class="panel-header">Conversation</h2>
+                <div class="panel-content console-content">
+                    <div class="terminal-scroller" id="terminal-log">
+                        <div class="log-entry system-msg">[SYSTEM] Console connected.</div>
+                        <div class="log-entry system-msg">[SYSTEM] Listening for console or microphone input...</div>
+                    </div>
+                    <div class="cli-input-container">
+                        <span class="cli-prompt">&gt;</span>
+                        <form id="cli-form" style="flex: 1; display: flex;">
+                            <input type="text" id="cli-input" placeholder="Type a command (e.g. status, toggle camera) or chat..." autocomplete="off">
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>

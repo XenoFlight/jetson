@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mother</title>
+<style>
+:root {
+    --bg: #f5f5f5;
+    --panel-bg: #ffffff;
+    --text: #222222;
+    --muted: #666666;
+    --border: #dddddd;
+    --accent: #2e7d32;
+    --warning: #b06d00;
+    --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "Consolas", "Menlo", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    height: 100vh;
+    overflow: hidden;
+}
+.wrap {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 20px;
+}
+header {
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+}
+header h1 { font-size: 20px; font-weight: 600; }
+#state-label { font-size: 14px; color: var(--warning); }
+#state-label.active { color: var(--accent); }
+header a { color: var(--muted); font-size: 12px; text-decoration: none; }
+
+/* CHAT */
+#chat {
+    width: min(760px, 96vw);
+    flex: 1;
+    min-height: 0;
+    margin-top: 16px;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel-bg);
+}
+#log {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+.m { line-height: 1.4; word-break: break-word; white-space: pre-wrap; font-family: var(--font-mono); }
+.m.you { color: #1a1a1a; }
+.m.zoey { color: #0a7a68; }
+.m.guest { color: var(--warning); }
+.m.mother { color: var(--text); }
+.m.sys { color: var(--muted); font-size: 11px; }
+#input-row {
+    display: flex; align-items: center; gap: 8px;
+    border-top: 1px solid var(--border);
+    padding: 8px 12px;
+}
+#prompt { font-family: var(--font-mono); font-size: 14px; color: var(--muted); }
+#cmd {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--font-main); font-size: 14px;
+}
+footer {
+    width: min(760px, 96vw);
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted);
+    padding-top: 8px;
+}
+.flags { display: flex; gap: 8px; }
+.fl { opacity: 0.4; }
+.fl.on { opacity: 1; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>Mother</h1>
+        <span id="state-label">Standby</span>
+        <a href="/console.html">Full console</a>
+    </header>
+
+    <div id="chat">
+        <div id="log">
+            <div class="m sys">[SYSTEM] Connected. Say 'hello mother' or type below.</div>
+        </div>
+        <div id="input-row">
+            <span id="prompt">&gt;</span>
+            <form id="f" style="flex:1;display:flex;">
+                <input id="cmd" placeholder="Talk to Mother..." autocomplete="off">
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div></div>
+        <div class="flags">
+            <span class="fl" id="fl-mic">MIC</span>
+            <span class="fl" id="fl-cam">CAM</span>
+            <span class="fl" id="fl-vp">VOICEPRINT</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+let lastLogIndex = 0;
+const log = document.getElementById("log");
+
+function addLine(cls, text) {
+    const d = document.createElement("div");
+    d.className = "m " + cls;
+    d.innerText = text;
+    log.appendChild(d);
+    while (log.children.length > 120) log.removeChild(log.firstChild);
+    log.scrollTop = log.scrollHeight;
+}
+
+setInterval(() => {
+    fetch("/api/status")
+        .then(r => { if (!r.ok) throw 0; return r.json(); })
+        .then(d => {
+            const awake = (d.state || "").toLowerCase() === "active";
+            const sl = document.getElementById("state-label");
+            sl.innerText = awake ? "Active" : "Standby";
+            sl.className = awake ? "active" : "";
+
+            document.getElementById("fl-mic").className = "fl" + (d.mic ? " on" : "");
+            document.getElementById("fl-cam").className = "fl" + (d.camera ? " on" : "");
+            document.getElementById("fl-vp").className = "fl" + (d.voiceprint ? " on" : "");
+
+            if (d.logs && d.logs.length > lastLogIndex) {
+                for (let i = lastLogIndex; i < d.logs.length; i++) {
+                    const line = d.logs[i];
+                    if (line.startsWith("Unknown voice:")) addLine("guest", line);
+                    else if (line.startsWith("Zoey:")) addLine("zoey", line);
+                    else if (line.startsWith("You")) addLine("you", line);
+                    else if (line.startsWith("Mother:")) addLine("mother", line);
+                    else addLine("sys", line);
+                }
+                lastLogIndex = d.logs.length;
+            }
+        })
+        .catch(() => {
+            document.getElementById("state-label").innerText = "Offline";
+            document.getElementById("state-label").className = "";
+        });
+}, 400);
+
+document.getElementById("f").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const inp = document.getElementById("cmd");
+    const v = inp.value.trim();
+    if (!v) return;
+    addLine("you", "You: " + v);
+    fetch("/api/command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command: v })
+    }).catch(() => {});
+    inp.value = "";
+});
+</script>
+</body>
+</html>

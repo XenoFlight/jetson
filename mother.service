@@ -1,0 +1,30 @@
+# ==============================================================================
+# Mother - Persona/Voice/Vision console, systemd daemon.
+#
+# Don't copy this by hand - run deploy_jetson/install_services.sh, which fills
+# in __MOTHER_USER__ / __MOTHER_DIR__ below for your actual account and path,
+# installs it to /etc/systemd/system/, and enables + starts it.
+# ==============================================================================
+
+[Unit]
+Description=Mother personal AI assistant (voice + vision console)
+After=network.target sound.target llama-server.service
+Wants=llama-server.service
+
+[Service]
+Type=simple
+User=__MOTHER_USER__
+WorkingDirectory=__MOTHER_DIR__
+# Headless boot: don't try to launch a local browser tab for the web
+# dashboard (no desktop session under systemd) - it's still reachable
+# remotely at http://<jetson-ip>:5000 from another device on the network.
+Environment=MOTHER_NO_BROWSER=1
+ExecStart=__MOTHER_DIR__/venv/bin/python3 mother.py
+Restart=always
+RestartSec=5
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=mother
+
+[Install]
+WantedBy=multi-user.target

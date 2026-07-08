@@ -1,0 +1,336 @@
+/* ==============================================================================
+   Mother Console - plain minimal stylesheet (placeholder; redesign later)
+   ============================================================================== */
+
+:root {
+    --bg-color: #f5f5f5;
+    --panel-bg: #ffffff;
+    --text-color: #222222;
+    --muted-color: #666666;
+    --border-color: #dddddd;
+    --accent-color: #2e7d32;      /* active/ok */
+    --warning-color: #b06d00;     /* standby/warning */
+    --danger-color: #b3261e;
+    --border-style: 1px solid var(--border-color);
+    --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    --font-mono: "Consolas", "Menlo", monospace;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    font-size: 14px;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* MAIN STRUCTURE CONTAINER */
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 16px 24px;
+}
+
+/* HEADER */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: var(--border-style);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+}
+
+header h1 {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.sub-title {
+    font-size: 12px;
+    color: var(--muted-color);
+    display: block;
+}
+
+.status-block {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: var(--border-style);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 14px;
+    background: var(--panel-bg);
+}
+
+.blinking-dot {
+    width: 9px;
+    height: 9px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+}
+
+.blinking-dot.standby {
+    background-color: var(--warning-color);
+}
+
+/* TWO PANEL GRID LAYOUT */
+main {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+.panel {
+    border: var(--border-style);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel-bg);
+    min-height: 0;
+}
+
+.panel-header {
+    border-bottom: var(--border-style);
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.panel-content {
+    padding: 14px;
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* STATUS LIST */
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 4px;
+}
+
+.metric-row .label {
+    color: var(--muted-color);
+}
+
+.text-glow { }
+
+.text-success {
+    color: var(--accent-color);
+}
+
+.text-warning {
+    color: var(--warning-color);
+}
+
+.retro-hr {
+    border: none;
+    border-top: var(--border-style);
+    margin: 14px 0;
+}
+
+.sub-panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--muted-color);
+}
+
+/* BUTTON PANEL */
+.action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 5px;
+}
+
+.btn {
+    font-family: var(--font-main);
+    font-size: 13px;
+    padding: 7px;
+    background: var(--panel-bg);
+    border: var(--border-style);
+    border-radius: 6px;
+    color: var(--text-color);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn:hover {
+    background: #f0f0f0;
+}
+
+.btn:active {
+    background: #e5e5e5;
+}
+
+.btn-warning {
+    border-color: var(--warning-color);
+    color: var(--warning-color);
+}
+
+.btn-danger {
+    border-color: var(--danger-color);
+    color: var(--danger-color);
+}
+
+.btn-success {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+/* AUDIO LEVEL CANVAS */
+.canvas-container {
+    width: 100%;
+    height: 100px;
+    border: var(--border-style);
+    border-radius: 6px;
+    background: #fafafa;
+    position: relative;
+}
+
+#osc-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* CENTER CONVERSATION PANEL */
+.console-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.terminal-scroller {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 5px;
+    margin-bottom: 12px;
+}
+
+.log-entry {
+    line-height: 1.4;
+    border-left: 2px solid transparent;
+    padding-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.system-msg {
+    color: var(--muted-color);
+}
+
+.user-msg {
+    color: #1a1a1a;
+    border-left-color: var(--muted-color);
+}
+
+.mother-msg {
+    color: var(--text-color);
+    border-left-color: var(--accent-color);
+}
+
+/* CLI INPUT BOX */
+.cli-input-container {
+    display: flex;
+    align-items: center;
+    border: var(--border-style);
+    border-radius: 6px;
+    background: var(--panel-bg);
+    padding: 8px 12px;
+    gap: 10px;
+}
+
+.cli-prompt {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted-color);
+}
+
+#cli-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-color);
+    font-family: var(--font-main);
+    font-size: 14px;
+}
+
+#cli-input::placeholder {
+    color: #aaaaaa;
+}
+
+/* SUBSYSTEM FLAG CHIPS */
+.flag-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+}
+
+.flag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 10px;
+    border: var(--border-style);
+    color: var(--muted-color);
+    letter-spacing: 0.5px;
+}
+
+.flag.on {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(46, 125, 50, 0.08);
+}
+
+/* LIVE CAMERA PREVIEW */
+.cam-container {
+    border: var(--border-style);
+    border-radius: 6px;
+    background: #000;
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+#cam-preview {
+    width: 100%;
+    display: block;
+}
+
+/* UNVERIFIED GUEST VOICE MESSAGES */
+.guest-msg {
+    color: var(--warning-color);
+    border-left-color: var(--warning-color);
+}
+
+/* ZOEY (FAMILY) MESSAGES */
+.zoey-msg {
+    color: #0a7a68;
+    border-left-color: #0a7a68;
+}
